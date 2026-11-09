@@ -29,11 +29,11 @@ const status = ere.c.ere_verifier_new(zkvm_kind, vk.ptr, vk.len, &handle);
 ere publishes `aarch64-apple-darwin`, `x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu`.
 
 - Linux links the archive statically with `-lunwind`.
-- macOS cannot link the archive statically with Zig's Mach-O linker. Native macOS builds strip the
-  archive and turn it into a dylib with Apple's `ld`. Consumers install it beside their binary from
-  the named lazy path `libere_verifier_c.dylib`; the module carries an `@loader_path` rpath for
-  that. `-Ddylib=false` disables the dylib path, and cross builds for macOS report
-  `available = false`.
+- macOS cannot link the archive statically with Zig's Mach-O linker. macOS builds on a macOS host,
+  with any `-Dcpu`, strip the archive and turn it into a dylib with Apple's `ld`. Consumers install it
+  beside their binary from the named lazy path `libere_verifier_c.dylib`; the module carries an
+  `@loader_path` rpath for that. `-Ddylib=false` disables the dylib path, and builds with an explicit
+  `-Dtarget` for macOS report `available = false`.
 
 ## Testing
 

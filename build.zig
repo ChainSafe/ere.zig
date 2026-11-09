@@ -9,8 +9,8 @@ const builtin = @import("builtin");
 ///
 /// macOS cannot link the archive statically: Zig's Mach-O linker rejects the
 /// debug stabs of the `ld -r` merged object and, once those are stripped,
-/// mislays its thread-local offsets. Native macOS builds instead turn the
-/// archive into a dylib with Apple's ld. Consumers install it beside their
+/// mislays its thread-local offsets. macOS builds on a macOS host instead turn
+/// the archive into a dylib with Apple's ld. Consumers install it beside their
 /// binary from the named lazy path `libere_verifier_c.dylib`; the module
 /// carries an `@loader_path` rpath for that and an rpath into the cache for
 /// test binaries.
@@ -20,12 +20,13 @@ pub fn build(b: *std.Build) void {
     const dylib_option = b.option(
         bool,
         "dylib",
-        "On macOS, link through a dylib built with Apple's ld. Defaults to true for native macOS builds.",
+        "On macOS, link through a dylib built with Apple's ld. Defaults to true when a macOS host builds for its own OS, whatever the CPU model.",
     );
 
     const t = target.result;
-    const native = target.query.isNativeOs() and target.query.isNativeCpu();
-    const darwin_dylib = dylib_option orelse (t.os.tag == .macos and native and builtin.os.tag == .macos);
+    // Linking the prebuilt archive does not depend on the CPU model, so `-Dcpu=baseline` keeps the dylib path
+    const native_os = target.query.isNativeOs();
+    const darwin_dylib = dylib_option orelse (t.os.tag == .macos and native_os and builtin.os.tag == .macos);
 
     const package: ?*std.Build.Dependency = switch (t.os.tag) {
         .macos => if (t.cpu.arch == .aarch64 and darwin_dylib) b.lazyDependency("darwin_arm64", .{}) else null,
