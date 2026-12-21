@@ -5,6 +5,7 @@
     .minimum_zig_version = "0.16.0",
     .description = "Zig package for ere's prebuilt EIP-8025 execution proof verifier (libere_verifier_c)",
     .paths = .{
+        "LICENSE",
         "build.zig",
         "build.zig.zon",
         "src",
